@@ -1,0 +1,49 @@
+
+name: EduTaskify Smart Study Notifications
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Evaluate due users without sending FCM messages'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+concurrency:
+  group: edutaskify-notification-scheduler
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  dispatch-study-reminders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Run EduTaskify smart notification scheduler
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          FIREBASE_SERVICE_ACCOUNT_BASE64: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BASE64 }}
+          FIRESTORE_DATABASE_ID: ${{ vars.FIRESTORE_DATABASE_ID || '(default)' }}
+          EDUTASKIFY_APP_ORIGIN: ${{ vars.EDUTASKIFY_APP_ORIGIN || 'https://edutaskify.in' }}
+          SCHEDULER_BATCH_LIMIT: ${{ vars.SCHEDULER_BATCH_LIMIT || '100' }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+        run: npm run run
