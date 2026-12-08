@@ -1,0 +1,17 @@
+{
+  "name": "edutaskify-notification-engine",
+  "version": "1.0.0",
+  "description": "Zero-cost scheduled Firebase Cloud Messaging reminder engine for EduTaskify using GitHub Actions and Firebase Admin SDK.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "run": "node src/scheduler.js",
+    "test": "node --test test/smartRules.test.js test/sendNotification.test.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.2.0"
+  }
+}
